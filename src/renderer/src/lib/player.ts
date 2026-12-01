@@ -42,10 +42,11 @@ export const PRESETS: Record<string, { eq: number[]; preamp: number }> = {
   vocal: { eq: [-2, 0, 4, 3, 0], preamp: -2 },
   vshape: { eq: [6, 2, -3, 2, 6], preamp: -4 },
   treble: { eq: [-2, -1, 1, 4, 7], preamp: -3 },
-  warm: { eq: [4, 3, 1, -2, -3], preamp: -3 },
+  warm: { eq: [4, 3, 1, -2, -3], preamp: -3 }
 }
 
-export const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v))
+export const clamp = (v: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, v))
 
 export const fmt = (sec: number): string => {
   if (!Number.isFinite(sec) || sec < 0) return '0:00'
@@ -54,7 +55,8 @@ export const fmt = (sec: number): string => {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
-export const uid = (): string => `trk_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`
+export const uid = (): string =>
+  `trk_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`
 
 export const dbToLinear = (db: number): number => Math.pow(10, db / 20)
 
@@ -114,7 +116,11 @@ export function hashColors(str: string): [string, string] {
 export function qualityLabel(track: Track): string {
   const f = track.format
   if (!f) return 'Desconocido'
-  if (f.lossless && (f.bitsPerSample != null && f.bitsPerSample >= 24 || f.sampleRate != null && f.sampleRate >= 96000)) {
+  if (
+    f.lossless &&
+    ((f.bitsPerSample != null && f.bitsPerSample >= 24) ||
+      (f.sampleRate != null && f.sampleRate >= 96000))
+  ) {
     return 'Hi-Res Lossless'
   }
   if (f.lossless) return 'Lossless (CD)'
@@ -129,7 +135,7 @@ export const QUALITY_RANK: Record<string, number> = {
   'Alta calidad': 2,
   Estándar: 3,
   Comprimido: 4,
-  Desconocido: 5,
+  Desconocido: 5
 }
 
 export interface QualityBadge {
@@ -145,7 +151,7 @@ export function formatBadges(track: Track, compact = false): QualityBadge[] {
   if (f.bitsPerSample != null && f.sampleRate != null) {
     badges.push({
       text: `${f.bitsPerSample}/${Math.round(f.sampleRate / 1000)}`,
-      color: f.lossless ? 'lossless' : 'neutral',
+      color: f.lossless ? 'lossless' : 'neutral'
     })
   } else if (f.sampleRate != null) {
     badges.push({ text: `${Math.round(f.sampleRate / 1000)}kHz`, color: 'neutral' })

@@ -13,7 +13,7 @@ import {
   type LibraryView,
   type RepeatMode,
   type SavedPlaylist,
-  type Track,
+  type Track
 } from '@/lib/player'
 
 const EQ_FREQS = [60, 230, 910, 3600, 14000]
@@ -75,7 +75,7 @@ export function usePlayer() {
   const [volume, setVolumeState] = useState(clamp(dsp.volume ?? 0.7, 0, 1))
   const [muted, setMuted] = useState(dsp.muted ?? false)
   const [eqValues, setEqValues] = useState<number[]>(
-    Array.isArray(dsp.eqValues) && dsp.eqValues.length === 5 ? dsp.eqValues : [0, 0, 0, 0, 0],
+    Array.isArray(dsp.eqValues) && dsp.eqValues.length === 5 ? dsp.eqValues : [0, 0, 0, 0, 0]
   )
   const [preampDb, setPreampDb] = useState(dsp.preampDb ?? 0)
   const [gainDb, setGainDb] = useState(dsp.gainDb ?? 0)
@@ -85,7 +85,7 @@ export function usePlayer() {
   const [outputs, setOutputs] = useState<MediaDeviceInfo[]>([])
   const [outputLabel, setOutputLabel] = useState('Salida')
 
-  const currentTrack = order.length > 0 ? tracks[order[pos]] ?? null : null
+  const currentTrack = order.length > 0 ? (tracks[order[pos]] ?? null) : null
 
   const commitQueue = useCallback(() => {
     setTracks([...tracksRef.current])
@@ -97,7 +97,9 @@ export function usePlayer() {
     const audio = audioRef.current
     if (!audio || audioCtxRef.current) return
     try {
-      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      const Ctx =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
       if (!Ctx) return
       const ctx = new Ctx({ latencyHint: 'interactive' })
       const source = ctx.createMediaElementSource(audio)
@@ -163,7 +165,7 @@ export function usePlayer() {
       setDuration(track.duration ?? 0)
       if (autoplay) safePlay()
     },
-    [resetNowPlaying, safePlay],
+    [resetNowPlaying, safePlay]
   )
 
   const togglePlay = useCallback(() => {
@@ -204,7 +206,7 @@ export function usePlayer() {
       setPos(posRef.current)
       loadTrack(true)
     },
-    [loadTrack, safePlay],
+    [loadTrack, safePlay]
   )
 
   const prev = useCallback(() => {
@@ -233,7 +235,7 @@ export function usePlayer() {
       setPos(target)
       loadTrack(true)
     },
-    [loadTrack, togglePlay],
+    [loadTrack, togglePlay]
   )
 
   const seekRatio = useCallback((ratio: number) => {
@@ -243,15 +245,12 @@ export function usePlayer() {
     setCurrentTime(audio.currentTime)
   }, [])
 
-  const seekBy = useCallback(
-    (delta: number) => {
-      const audio = audioRef.current
-      if (!audio?.duration) return
-      audio.currentTime = clamp(audio.currentTime + delta, 0, audio.duration)
-      setCurrentTime(audio.currentTime)
-    },
-    [],
-  )
+  const seekBy = useCallback((delta: number) => {
+    const audio = audioRef.current
+    if (!audio?.duration) return
+    audio.currentTime = clamp(audio.currentTime + delta, 0, audio.duration)
+    setCurrentTime(audio.currentTime)
+  }, [])
 
   const setVolume = useCallback((value: number) => {
     const nextVolume = clamp(value, 0, 1)
@@ -277,7 +276,9 @@ export function usePlayer() {
     setShuffle(next)
     const currentIndex = orderRef.current[posRef.current]
     if (next) {
-      const rest = tracksRef.current.map((_, index) => index).filter((index) => index !== currentIndex)
+      const rest = tracksRef.current
+        .map((_, index) => index)
+        .filter((index) => index !== currentIndex)
       for (let i = rest.length - 1; i > 0; i -= 1) {
         const j = Math.floor(Math.random() * (i + 1))
         ;[rest[i], rest[j]] = [rest[j], rest[i]]
@@ -337,7 +338,7 @@ export function usePlayer() {
           sampleRate: format.sampleRate ?? null,
           bitrate: format.bitrate ?? null,
           bitsPerSample: format.bitsPerSample ?? null,
-          lossless: Boolean(format.lossless),
+          lossless: Boolean(format.lossless)
         }
         if (!trackRef.duration && format.duration) trackRef.duration = format.duration
       } catch {
@@ -348,7 +349,7 @@ export function usePlayer() {
       commitQueue()
       if (audioRef.current?.src === trackRef.src) setDuration(trackRef.duration ?? 0)
     },
-    [commitQueue],
+    [commitQueue]
   )
 
   const addFiles = useCallback(
@@ -364,7 +365,7 @@ export function usePlayer() {
       const added: Track[] = []
       for (const file of files) {
         const duplicate = tracksRef.current.some(
-          (track) => track.file?.name === file.name && track.file.size === file.size,
+          (track) => track.file?.name === file.name && track.file.size === file.size
         )
         if (duplicate) continue
         const { artist, title } = parseFilename(file.name)
@@ -383,7 +384,7 @@ export function usePlayer() {
           colors: hashColors(`${file.name}::${file.size}`),
           format: null,
           picture: folderCover ? URL.createObjectURL(folderCover) : null,
-          analyzing: false,
+          analyzing: false
         }
         const index = tracksRef.current.length
         tracksRef.current.push(track)
@@ -400,10 +401,14 @@ export function usePlayer() {
         return
       }
       if (wasEmpty) loadTrack(false)
-      toast.success(`${added.length} ${added.length === 1 ? 'pista añadida' : 'pistas añadidas'} — analizando metadatos…`)
-      added.forEach((track, index) => window.setTimeout(() => void enrichTrack(track.id), index * 80))
+      toast.success(
+        `${added.length} ${added.length === 1 ? 'pista añadida' : 'pistas añadidas'} — analizando metadatos…`
+      )
+      added.forEach((track, index) =>
+        window.setTimeout(() => void enrichTrack(track.id), index * 80)
+      )
     },
-    [commitQueue, enrichTrack, loadTrack],
+    [commitQueue, enrichTrack, loadTrack]
   )
 
   const removeTrack = useCallback(
@@ -434,7 +439,9 @@ export function usePlayer() {
         if (orderRef.current.length > 0) loadTrack(false)
         else resetNowPlaying()
       } else if (currentId) {
-        const newPos = orderRef.current.findIndex((item) => tracksRef.current[item]?.id === currentId)
+        const newPos = orderRef.current.findIndex(
+          (item) => tracksRef.current[item]?.id === currentId
+        )
         if (newPos >= 0) {
           posRef.current = newPos
           setPos(newPos)
@@ -446,14 +453,16 @@ export function usePlayer() {
       }
       commitQueue()
     },
-    [commitQueue, loadTrack, resetNowPlaying],
+    [commitQueue, loadTrack, resetNowPlaying]
   )
 
   const applyEqValues = useCallback(() => {
     const ctx = audioCtxRef.current
     if (!ctx) return
     const time = ctx.currentTime
-    eqRefs.current.forEach((node, index) => node.gain.setTargetAtTime(eqValues[index] ?? 0, time, 0.02))
+    eqRefs.current.forEach((node, index) =>
+      node.gain.setTargetAtTime(eqValues[index] ?? 0, time, 0.02)
+    )
     preampRef.current?.gain.setTargetAtTime(dbToLinear(preampDb), time, 0.02)
     gainRef.current?.gain.setTargetAtTime(dbToLinear(gainDb), time, 0.02)
   }, [eqValues, gainDb, preampDb])
@@ -465,16 +474,13 @@ export function usePlayer() {
   const setPreamp = useCallback((value: number) => setPreampDb(value), [])
   const setGain = useCallback((value: number) => setGainDb(value), [])
 
-  const applyPreset = useCallback(
-    (name: string) => {
-      const preset = PRESETS[name]
-      if (!preset) return
-      setEqValues([...preset.eq])
-      setPreampDb(preset.preamp)
-      toast.success(`Preset: ${name}`)
-    },
-    [],
-  )
+  const applyPreset = useCallback((name: string) => {
+    const preset = PRESETS[name]
+    if (!preset) return
+    setEqValues([...preset.eq])
+    setPreampDb(preset.preamp)
+    toast.success(`Preset: ${name}`)
+  }, [])
 
   const resetEq = useCallback(() => {
     setEqValues([0, 0, 0, 0, 0])
@@ -483,23 +489,20 @@ export function usePlayer() {
     toast.info('Ecualizador reseteado')
   }, [])
 
-  const savePlaylist = useCallback(
-    (name: string) => {
-      const trimmed = name.trim()
-      if (!trimmed) {
-        toast.warning('Ponle un nombre a la playlist')
-        return
-      }
-      if (!orderRef.current.length) {
-        toast.warning('La cola está vacía')
-        return
-      }
-      const ids = orderRef.current.map((index) => tracksRef.current[index].id)
-      setPlaylists((previous) => [...previous, { name: trimmed, ids, createdAt: Date.now() }])
-      toast.success(`Playlist "${trimmed}" guardada`)
-    },
-    [],
-  )
+  const savePlaylist = useCallback((name: string) => {
+    const trimmed = name.trim()
+    if (!trimmed) {
+      toast.warning('Ponle un nombre a la playlist')
+      return
+    }
+    if (!orderRef.current.length) {
+      toast.warning('La cola está vacía')
+      return
+    }
+    const ids = orderRef.current.map((index) => tracksRef.current[index].id)
+    setPlaylists((previous) => [...previous, { name: trimmed, ids, createdAt: Date.now() }])
+    toast.success(`Playlist "${trimmed}" guardada`)
+  }, [])
 
   const loadPlaylist = useCallback(
     (index: number) => {
@@ -520,14 +523,17 @@ export function usePlayer() {
       loadTrack(true)
       toast.success(`Playlist "${playlist.name}" cargada`)
     },
-    [loadTrack, playlists],
+    [loadTrack, playlists]
   )
 
-  const deletePlaylist = useCallback((index: number) => {
-    const name = playlists[index]?.name
-    setPlaylists((previous) => previous.filter((_, i) => i !== index))
-    if (name) toast.info(`Playlist "${name}" eliminada`)
-  }, [playlists])
+  const deletePlaylist = useCallback(
+    (index: number) => {
+      const name = playlists[index]?.name
+      setPlaylists((previous) => previous.filter((_, i) => i !== index))
+      if (name) toast.info(`Playlist "${name}" eliminada`)
+    },
+    [playlists]
+  )
 
   const refreshOutputs = useCallback(async () => {
     if (!navigator.mediaDevices?.enumerateDevices) {
@@ -544,8 +550,10 @@ export function usePlayer() {
   }, [])
 
   const setOutput = useCallback(async (deviceId: string) => {
-    const audio = audioRef.current as (HTMLAudioElement & { setSinkId?: (id: string) => Promise<void> }) | null
-    const ctx = audioCtxRef.current as (AudioContext & { setSinkId?: (id: string) => Promise<void> }) | null
+    const audio = audioRef.current as
+      (HTMLAudioElement & { setSinkId?: (id: string) => Promise<void> }) | null
+    const ctx = audioCtxRef.current as
+      (AudioContext & { setSinkId?: (id: string) => Promise<void> }) | null
     try {
       if (ctx?.setSinkId) await ctx.setSinkId(deviceId)
       else if (audio?.setSinkId) await audio.setSinkId(deviceId)
@@ -561,11 +569,11 @@ export function usePlayer() {
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
-    const onPlay = () => setIsPlaying(true)
-    const onPause = () => setIsPlaying(false)
-    const onTime = () => setCurrentTime(audio.currentTime || 0)
-    const onMeta = () => setDuration(audio.duration || 0)
-    const onEnded = () => {
+    const onPlay = (): void => setIsPlaying(true)
+    const onPause = (): void => setIsPlaying(false)
+    const onTime = (): void => setCurrentTime(audio.currentTime || 0)
+    const onMeta = (): void => setDuration(audio.duration || 0)
+    const onEnded = (): void => {
       if (repeatRef.current === 'one') {
         audio.currentTime = 0
         safePlay()
@@ -586,7 +594,7 @@ export function usePlayer() {
         loadTrack(false)
       }
     }
-    const onError = () => {
+    const onError = (): void => {
       if (tracksRef.current.length) toast.error('Error al reproducir el archivo')
     }
     audio.addEventListener('play', onPlay)
@@ -617,14 +625,16 @@ export function usePlayer() {
     try {
       localStorage.setItem(
         'aurora_dsp',
-        JSON.stringify({ eqValues, preampDb, gainDb, volume, muted }),
+        JSON.stringify({ eqValues, preampDb, gainDb, volume, muted })
       )
     } catch {
       // almacenamiento no disponible
     }
     const ctx = audioCtxRef.current
     if (ctx) {
-      eqRefs.current.forEach((node, index) => node.gain.setTargetAtTime(eqValues[index] ?? 0, ctx.currentTime, 0.02))
+      eqRefs.current.forEach((node, index) =>
+        node.gain.setTargetAtTime(eqValues[index] ?? 0, ctx.currentTime, 0.02)
+      )
       preampRef.current?.gain.setTargetAtTime(dbToLinear(preampDb), ctx.currentTime, 0.02)
       gainRef.current?.gain.setTargetAtTime(dbToLinear(gainDb), ctx.currentTime, 0.02)
     }
@@ -652,7 +662,7 @@ export function usePlayer() {
           album: currentTrack.album || '',
           artwork: currentTrack.picture
             ? [{ src: currentTrack.picture, sizes: '512x512', type: 'image/jpeg' }]
-            : [],
+            : []
         })
       } catch {
         // MediaSession opcional
@@ -662,7 +672,7 @@ export function usePlayer() {
 
   // Atajos de teclado
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown = (event: KeyboardEvent): void => {
       const target = event.target as HTMLElement | null
       const typing =
         target?.tagName === 'INPUT' ||
@@ -770,7 +780,7 @@ export function usePlayer() {
     loadPlaylist,
     deletePlaylist,
     refreshOutputs,
-    setOutput,
+    setOutput
   }
 }
 

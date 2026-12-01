@@ -1,5 +1,8 @@
 /** Recorre entradas del drag & drop (archivos y carpetas) y devuelve todos los archivos. */
-export async function readEntry(entry: FileSystemEntry, relativePath = entry.name): Promise<File[]> {
+export async function readEntry(
+  entry: FileSystemEntry,
+  relativePath = entry.name
+): Promise<File[]> {
   if (entry.isFile) {
     const file = await new Promise<File>((resolve, reject) => {
       ;(entry as FileSystemFileEntry).file(resolve, reject)

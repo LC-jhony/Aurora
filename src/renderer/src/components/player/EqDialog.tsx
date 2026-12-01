@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
@@ -11,14 +12,16 @@ interface EqDialogProps {
   player: PlayerApi
 }
 
-export function EqDialog({ open, onOpenChange, player }: EqDialogProps) {
-  const formatDb = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(1)}dB`
+export function EqDialog({ open, onOpenChange, player }: EqDialogProps): ReactElement {
+  const formatDb = (value: number): string => `${value > 0 ? '+' : ''}${value.toFixed(1)}dB`
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md border-border bg-popover text-popover-foreground shadow-2xl shadow-black/30">
         <DialogHeader>
-          <DialogTitle className="text-sm font-semibold tracking-tight">Ecualizador paramétrico</DialogTitle>
+          <DialogTitle className="text-sm font-semibold tracking-tight">
+            Ecualizador paramétrico
+          </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 p-1">
@@ -62,7 +65,9 @@ export function EqDialog({ open, onOpenChange, player }: EqDialogProps) {
           <Separator />
 
           <div className="flex items-center gap-3">
-            <span className="w-14 shrink-0 text-[10px] uppercase tracking-wider text-muted-foreground">Preamp</span>
+            <span className="w-14 shrink-0 text-[10px] uppercase tracking-wider text-muted-foreground">
+              Preamp
+            </span>
             <Slider
               aria-label="Preamp"
               value={[player.preampDb]}

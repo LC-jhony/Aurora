@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { ChevronRight, FolderOpen, Loader2, Plus, Save, Search, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -12,7 +13,7 @@ import {
   qualityLabel,
   QUALITY_RANK,
   type LibraryView,
-  type Track,
+  type Track
 } from '@/lib/player'
 import type { PlayerApi } from '@/hooks/usePlayer'
 
@@ -25,15 +26,18 @@ const VIEWS: { value: LibraryView; label: string }[] = [
   { value: 'all', label: 'Todas' },
   { value: 'artist', label: 'Artista' },
   { value: 'album', label: 'Álbum' },
-  { value: 'quality', label: 'Calidad' },
+  { value: 'quality', label: 'Calidad' }
 ]
 
-function CoverPreview({ track }: { track: Track }) {
+function CoverPreview({ track }: { track: Track }): ReactElement {
   if (track.picture) {
     return (
       <div className="absolute inset-0">
         <img src={track.picture} alt="" className="size-full object-cover" />
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, transparent 50%, rgba(0,0,0,.35))' }} />
+        <div
+          className="absolute inset-0"
+          style={{ background: 'linear-gradient(180deg, transparent 50%, rgba(0,0,0,.35))' }}
+        />
       </div>
     )
   }
@@ -47,14 +51,14 @@ function CoverPreview({ track }: { track: Track }) {
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 30% 24%, rgba(255,255,255,.35), transparent 55%), radial-gradient(circle at 76% 80%, rgba(0,0,0,.42), transparent 60%)',
+            'radial-gradient(circle at 30% 24%, rgba(255,255,255,.35), transparent 55%), radial-gradient(circle at 76% 80%, rgba(0,0,0,.42), transparent 60%)'
         }}
       />
     </div>
   )
 }
 
-function TrackRow({ track, player }: { track: Track; player: PlayerApi }) {
+function TrackRow({ track, player }: { track: Track; player: PlayerApi }): ReactElement {
   const active = player.currentTrack?.id === track.id
   const badges = formatBadges(track, true)
 
@@ -79,7 +83,11 @@ function TrackRow({ track, player }: { track: Track; player: PlayerApi }) {
           <div className="absolute inset-0 grid place-items-center bg-black/45">
             <div className={`flex h-3 items-end gap-[2px] ${player.isPlaying ? '' : 'eq-paused'}`}>
               {[0, 150, 300].map((delay) => (
-                <span key={delay} className="eq-bar h-full w-[2.5px] rounded-sm bg-primary" style={{ animationDelay: `${delay}ms` }} />
+                <span
+                  key={delay}
+                  className="eq-bar h-full w-[2.5px] rounded-sm bg-primary"
+                  style={{ animationDelay: `${delay}ms` }}
+                />
               ))}
             </div>
           </div>
@@ -87,7 +95,9 @@ function TrackRow({ track, player }: { track: Track; player: PlayerApi }) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className={`truncate text-[12.5px] font-medium ${active ? 'text-primary' : 'text-foreground'}`}>
+        <p
+          className={`truncate text-[12.5px] font-medium ${active ? 'text-primary' : 'text-foreground'}`}
+        >
           {track.title}
         </p>
         <p className="truncate text-[10.5px] text-muted-foreground">
@@ -97,7 +107,11 @@ function TrackRow({ track, player }: { track: Track; player: PlayerApi }) {
         {badges.length > 0 && (
           <div className="mt-0.5 flex gap-1">
             {badges.map((badge) => (
-              <Badge key={badge.text} variant="outline" className={`px-1 py-0 text-[9px] ${badgeClass(badge.color)}`}>
+              <Badge
+                key={badge.text}
+                variant="outline"
+                className={`px-1 py-0 text-[9px] ${badgeClass(badge.color)}`}
+              >
                 {badge.text}
               </Badge>
             ))}
@@ -136,13 +150,17 @@ function TrackRow({ track, player }: { track: Track; player: PlayerApi }) {
   )
 }
 
-export function LibraryPanel({ player, onOpenPlaylists }: LibraryPanelProps) {
+export function LibraryPanel({ player, onOpenPlaylists }: LibraryPanelProps): ReactElement {
   const query = player.search.trim().toLowerCase()
   const filtered = player.order
     .map((index) => player.tracks[index])
     .filter((track): track is Track => Boolean(track))
-    .filter((track) =>
-      !query || `${track.title} ${track.artist} ${track.album || ''} ${track.genre || ''}`.toLowerCase().includes(query),
+    .filter(
+      (track) =>
+        !query ||
+        `${track.title} ${track.artist} ${track.album || ''} ${track.genre || ''}`
+          .toLowerCase()
+          .includes(query)
     )
 
   const groupKey = (track: Track): string => {
@@ -188,7 +206,10 @@ export function LibraryPanel({ player, onOpenPlaylists }: LibraryPanelProps) {
           />
         </div>
 
-        <Tabs value={player.libraryView} onValueChange={(value) => player.setLibraryView(value as LibraryView)}>
+        <Tabs
+          value={player.libraryView}
+          onValueChange={(value) => player.setLibraryView(value as LibraryView)}
+        >
           <TabsList className="grid h-auto w-full grid-cols-4 gap-1 bg-muted p-1">
             {VIEWS.map((view) => (
               <TabsTrigger
@@ -266,7 +287,9 @@ export function LibraryPanel({ player, onOpenPlaylists }: LibraryPanelProps) {
                 <summary className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase select-none hover:bg-accent">
                   <ChevronRight className="chev inline-flex size-3 text-muted-foreground" />
                   <span className="flex-1">{label}</span>
-                  <span className="font-normal normal-case text-muted-foreground/70">{tracks.length}</span>
+                  <span className="font-normal normal-case text-muted-foreground/70">
+                    {tracks.length}
+                  </span>
                 </summary>
                 {tracks.map((track) => (
                   <TrackRow key={track.id} track={track} player={player} />
@@ -278,8 +301,12 @@ export function LibraryPanel({ player, onOpenPlaylists }: LibraryPanelProps) {
       </ScrollArea>
 
       <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-3.5 py-2.5 text-[11px] text-muted-foreground">
-        <span className="truncate">{player.currentTrack ? `▶ ${player.currentTrack.title}` : 'Sin reproducir'}</span>
-        <span className="shrink-0 tabular-nums">{fmt(player.tracks.reduce((sum, track) => sum + (track.duration ?? 0), 0))}</span>
+        <span className="truncate">
+          {player.currentTrack ? `▶ ${player.currentTrack.title}` : 'Sin reproducir'}
+        </span>
+        <span className="shrink-0 tabular-nums">
+          {fmt(player.tracks.reduce((sum, track) => sum + (track.duration ?? 0), 0))}
+        </span>
       </div>
     </aside>
   )

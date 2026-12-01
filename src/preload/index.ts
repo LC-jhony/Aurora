@@ -4,7 +4,7 @@ import { electronAPI } from '@electron-toolkit/preload'
 // Custom APIs for renderer
 const api = {
   onThemeChange: (callback: (dark: boolean) => void) => {
-    const listener = (_event: Electron.IpcRendererEvent, dark: boolean) => callback(dark)
+    const listener = (_event: Electron.IpcRendererEvent, dark: boolean): void => callback(dark)
     ipcRenderer.on('aurora:theme', listener)
     return () => ipcRenderer.removeListener('aurora:theme', listener)
   }

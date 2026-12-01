@@ -24,8 +24,36 @@ export default defineConfig(
       'react-refresh': eslintPluginReactRefresh
     },
     rules: {
-      ...eslintPluginReactHooks.configs.recommended.rules,
-      ...eslintPluginReactRefresh.configs.vite.rules
+      // eslint-plugin-react-hooks v7 marca como error un conjunto de reglas
+      // pensadas para el React Compiler (refs, use-memo, preserve-manual-memoization,
+      // set-state-in-render, immutability, purity…). Aurora no usa el React Compiler
+      // (el plugin react() no carga babel-plugin-react-compiler), así que esas reglas
+      // producen falsos positivos contra patrones intencionados (p. ej. el init
+      // perezoso del elemento <audio> en una ref, documentado en AGENTS.md).
+      // Se mantienen las dos reglas clásicas de corrección y se apagan las del compilador.
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
+      // usePlayer se exceptúa: su tipo de retorno es PlayerApi = ReturnType<typeof usePlayer>,
+      // anizarlo explícitamente crearía una autorreferencia circular.
+      '@typescript-eslint/explicit-function-return-type': [
+        'error',
+        {
+          allowExpressions: true,
+          allowTypedFunctionExpressions: true,
+          allowHigherOrderFunctions: true,
+          allowIIFEs: true,
+          allowedNames: ['usePlayer']
+        }
+      ]
+    }
+  },
+  {
+    // Primitivas generadas por shadcn: exportan helpers (*Variants) junto a los
+    // componentes y no anotamos tipos de retorno en código generado.
+    files: ['src/renderer/src/components/ui/**'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+      '@typescript-eslint/explicit-function-return-type': 'off'
     }
   },
   eslintConfigPrettier

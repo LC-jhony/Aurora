@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import {
   Pause,
   Play,
@@ -8,7 +9,7 @@ import {
   SkipForward,
   Volume1,
   Volume2,
-  VolumeX,
+  VolumeX
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -21,7 +22,7 @@ interface NowPlayingProps {
   player: PlayerApi
 }
 
-export function NowPlaying({ player }: NowPlayingProps) {
+export function NowPlaying({ player }: NowPlayingProps): ReactElement {
   const track = player.currentTrack
   const progress = player.duration > 0 ? (player.currentTime / player.duration) * 100 : 0
   const volumePct = player.muted ? 0 : Math.round(player.volume * 100)
@@ -36,8 +37,14 @@ export function NowPlaying({ player }: NowPlayingProps) {
           className="absolute inset-0 scale-95 rounded-[28px] opacity-40 blur-3xl transition-all duration-700"
           style={
             track?.picture
-              ? { backgroundImage: `url(${track.picture})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-              : { background: `linear-gradient(135deg, ${track?.colors[0] ?? '#4f46e5'}, ${track?.colors[1] ?? '#a855f7'})` }
+              ? {
+                  backgroundImage: `url(${track.picture})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center'
+                }
+              : {
+                  background: `linear-gradient(135deg, ${track?.colors[0] ?? '#4f46e5'}, ${track?.colors[1] ?? '#a855f7'})`
+                }
           }
         />
         <div
@@ -47,17 +54,23 @@ export function NowPlaying({ player }: NowPlayingProps) {
           style={
             track?.picture
               ? undefined
-              : { background: `linear-gradient(135deg, ${track?.colors[0] ?? '#4f46e5'}, ${track?.colors[1] ?? '#a855f7'})` }
+              : {
+                  background: `linear-gradient(135deg, ${track?.colors[0] ?? '#4f46e5'}, ${track?.colors[1] ?? '#a855f7'})`
+                }
           }
         >
           {track?.picture ? (
-            <img src={track.picture} alt={track.title} className="absolute inset-0 size-full object-cover" />
+            <img
+              src={track.picture}
+              alt={track.title}
+              className="absolute inset-0 size-full object-cover"
+            />
           ) : (
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 28% 24%, rgba(255,255,255,.38), transparent 55%), radial-gradient(circle at 74% 78%, rgba(0,0,0,.42), transparent 60%), linear-gradient(180deg, transparent 55%, rgba(0,0,0,.28) 100%)',
+                  'radial-gradient(circle at 28% 24%, rgba(255,255,255,.38), transparent 55%), radial-gradient(circle at 74% 78%, rgba(0,0,0,.42), transparent 60%), linear-gradient(180deg, transparent 55%, rgba(0,0,0,.28) 100%)'
               }}
             />
           )}
@@ -74,9 +87,20 @@ export function NowPlaying({ player }: NowPlayingProps) {
         <p className="mt-0.5 truncate text-xs text-muted-foreground/70">{track?.album ?? ''}</p>
 
         <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
-          {quality && <Badge variant="outline" className="border-indigo-400/30 bg-indigo-500/15 text-[10px] text-primary">{quality}</Badge>}
+          {quality && (
+            <Badge
+              variant="outline"
+              className="border-indigo-400/30 bg-indigo-500/15 text-[10px] text-primary"
+            >
+              {quality}
+            </Badge>
+          )}
           {badges.map((badge) => (
-            <Badge key={badge.text} variant="outline" className={`text-[10px] ${badgeClass(badge.color)}`}>
+            <Badge
+              key={badge.text}
+              variant="outline"
+              className={`text-[10px] ${badgeClass(badge.color)}`}
+            >
               {badge.text}
             </Badge>
           ))}
@@ -137,7 +161,11 @@ export function NowPlaying({ player }: NowPlayingProps) {
               onClick={player.togglePlay}
               className="size-16 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-150 hover:scale-105 hover:bg-primary/90 active:scale-95"
             >
-              {player.isPlaying ? <Pause className="size-6 fill-current" /> : <Play className="size-6 translate-x-[1px] fill-current" />}
+              {player.isPlaying ? (
+                <Pause className="size-6 fill-current" />
+              ) : (
+                <Play className="size-6 translate-x-[1px] fill-current" />
+              )}
             </Button>
           </TooltipTrigger>
           <TooltipContent>Reproducir / Pausar (Espacio)</TooltipContent>
@@ -166,10 +194,16 @@ export function NowPlaying({ player }: NowPlayingProps) {
               aria-label="Repetir"
               onClick={player.cycleRepeat}
               className={`relative size-10 rounded-full ${
-                player.repeat !== 'off' ? 'bg-indigo-500/10 text-primary' : 'text-muted-foreground hover:text-foreground'
+                player.repeat !== 'off'
+                  ? 'bg-indigo-500/10 text-primary'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              {player.repeat === 'one' ? <Repeat1 className="size-[18px]" /> : <Repeat className="size-[18px]" />}
+              {player.repeat === 'one' ? (
+                <Repeat1 className="size-[18px]" />
+              ) : (
+                <Repeat className="size-[18px]" />
+              )}
               {player.repeat === 'one' && (
                 <span className="absolute -right-0.5 -bottom-0.5 grid size-3.5 place-items-center rounded-full bg-indigo-500 text-[9px] font-bold leading-none text-white">
                   1
@@ -204,11 +238,15 @@ export function NowPlaying({ player }: NowPlayingProps) {
             onValueChange={([value]) => player.setVolume(value / 100)}
             className="flex-1 [&_[data-slot=slider-track]]:h-1 [&_[data-slot=slider-range]]:bg-primary/80"
           />
-          <span className="w-8 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground">{volumePct}%</span>
+          <span className="w-8 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground">
+            {volumePct}%
+          </span>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <span className="w-8 shrink-0 text-center text-[10px] uppercase tracking-wider text-muted-foreground">Gain</span>
+          <span className="w-8 shrink-0 text-center text-[10px] uppercase tracking-wider text-muted-foreground">
+            Gain
+          </span>
           <Slider
             aria-label="Ganancia"
             value={[player.gainDb]}

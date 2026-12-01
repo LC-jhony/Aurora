@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactElement } from 'react'
 import { AudioLines } from 'lucide-react'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/sonner'
@@ -11,7 +11,7 @@ import { usePlayer } from '@/hooks/usePlayer'
 import { useSystemTheme } from '@/hooks/useSystemTheme'
 import { filesFromDataTransfer } from '@/lib/files'
 
-function App() {
+function App(): ReactElement {
   const player = usePlayer()
   const [eqOpen, setEqOpen] = useState(false)
   const [playlistsOpen, setPlaylistsOpen] = useState(false)
@@ -21,27 +21,30 @@ function App() {
   const theme = useSystemTheme()
   const ambientOpacity = theme === 'dark' ? 0.35 : 0.12
   const gradientOpacity = theme === 'dark' ? 0.7 : 0.28
-  const folderInputProps = { webkitdirectory: '' } as unknown as React.InputHTMLAttributes<HTMLInputElement>
+  const folderInputProps = {
+    webkitdirectory: ''
+  } as unknown as React.InputHTMLAttributes<HTMLInputElement>
 
-  const hasFiles = (event: React.DragEvent) => Array.from(event.dataTransfer.types).includes('Files')
+  const hasFiles = (event: React.DragEvent): boolean =>
+    Array.from(event.dataTransfer.types).includes('Files')
 
-  const onDragEnter = (event: React.DragEvent) => {
+  const onDragEnter = (event: React.DragEvent): void => {
     if (!hasFiles(event)) return
     event.preventDefault()
     dragDepth.current += 1
     setDragging(true)
   }
-  const onDragOver = (event: React.DragEvent) => {
+  const onDragOver = (event: React.DragEvent): void => {
     if (!hasFiles(event)) return
     event.preventDefault()
     event.dataTransfer.dropEffect = 'copy'
   }
-  const onDragLeave = (event: React.DragEvent) => {
+  const onDragLeave = (event: React.DragEvent): void => {
     if (!hasFiles(event)) return
     dragDepth.current = Math.max(0, dragDepth.current - 1)
     if (dragDepth.current === 0) setDragging(false)
   }
-  const onDrop = async (event: React.DragEvent) => {
+  const onDrop = async (event: React.DragEvent): Promise<void> => {
     if (!hasFiles(event)) return
     event.preventDefault()
     const dataTransfer = event.dataTransfer
@@ -57,19 +60,32 @@ function App() {
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         filter: 'blur(100px) saturate(1.4)',
-        opacity: ambientOpacity,
+        opacity: ambientOpacity
       }
     : {
         background: `radial-gradient(58% 52% at 16% 10%, ${track?.colors[0] ?? '#4f46e5'}55, transparent 72%), radial-gradient(52% 52% at 86% 92%, ${track?.colors[1] ?? '#a855f7'}55, transparent 72%)`,
-        opacity: gradientOpacity,
+        opacity: gradientOpacity
       }
 
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="relative flex h-screen flex-col overflow-hidden bg-background text-foreground antialiased" onDragEnter={onDragEnter} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
-        <div className="pointer-events-none fixed inset-0 -z-10 transition-all duration-700" style={ambientStyle} />
+      <div
+        className="relative flex h-screen flex-col overflow-hidden bg-background text-foreground antialiased"
+        onDragEnter={onDragEnter}
+        onDragOver={onDragOver}
+        onDragLeave={onDragLeave}
+        onDrop={onDrop}
+      >
+        <div
+          className="pointer-events-none fixed inset-0 -z-10 transition-all duration-700"
+          style={ambientStyle}
+        />
 
-        <TopBar player={player} onOpenEq={() => setEqOpen(true)} onOpenPlaylists={() => setPlaylistsOpen(true)} />
+        <TopBar
+          player={player}
+          onOpenEq={() => setEqOpen(true)}
+          onOpenPlaylists={() => setPlaylistsOpen(true)}
+        />
 
         <main className="app-content grid min-h-0 flex-1 gap-5 px-4 pb-6 sm:px-8 sm:pb-8 md:grid-cols-[minmax(0,1fr)_380px] md:overflow-hidden">
           <NowPlaying player={player} />
@@ -106,8 +122,12 @@ function App() {
                 <AudioLines className="size-10 text-indigo-300" />
               </div>
               <p className="text-xl font-semibold tracking-tight">Suelta tu música aquí</p>
-              <p className="mt-1.5 text-sm text-muted-foreground">MP3 · FLAC · WAV · OGG · M4A · AAC · OPUS</p>
-              <p className="mt-3 text-xs text-indigo-300/70">Se leerán carátulas y metadatos automáticamente</p>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                MP3 · FLAC · WAV · OGG · M4A · AAC · OPUS
+              </p>
+              <p className="mt-3 text-xs text-indigo-300/70">
+                Se leerán carátulas y metadatos automáticamente
+              </p>
             </div>
           </div>
         )}

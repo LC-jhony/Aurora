@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactElement } from 'react'
 import { Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -12,10 +12,14 @@ interface PlaylistsDialogProps {
   player: PlayerApi
 }
 
-export function PlaylistsDialog({ open, onOpenChange, player }: PlaylistsDialogProps) {
+export function PlaylistsDialog({
+  open,
+  onOpenChange,
+  player
+}: PlaylistsDialogProps): ReactElement {
   const [name, setName] = useState('')
 
-  const create = () => {
+  const create = (): void => {
     player.savePlaylist(name)
     setName('')
   }
@@ -24,7 +28,9 @@ export function PlaylistsDialog({ open, onOpenChange, player }: PlaylistsDialogP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md border-border bg-popover text-popover-foreground shadow-2xl shadow-black/30">
         <DialogHeader>
-          <DialogTitle className="text-sm font-semibold tracking-tight">Playlists guardadas</DialogTitle>
+          <DialogTitle className="text-sm font-semibold tracking-tight">
+            Playlists guardadas
+          </DialogTitle>
         </DialogHeader>
 
         <div className="p-1">
@@ -39,7 +45,10 @@ export function PlaylistsDialog({ open, onOpenChange, player }: PlaylistsDialogP
               maxLength={40}
               className="h-9 flex-1 border-input bg-background/60 text-sm placeholder:text-muted-foreground/70 focus-visible:border-primary/50"
             />
-            <Button onClick={create} className="bg-primary px-4 text-sm text-primary-foreground hover:bg-primary/90">
+            <Button
+              onClick={create}
+              className="bg-primary px-4 text-sm text-primary-foreground hover:bg-primary/90"
+            >
               Guardar
             </Button>
           </div>
@@ -50,7 +59,9 @@ export function PlaylistsDialog({ open, onOpenChange, player }: PlaylistsDialogP
           <ScrollArea className="max-h-[280px]">
             <div className="space-y-1.5 pr-2">
               {player.playlists.length === 0 ? (
-                <p className="py-6 text-center text-[12px] text-muted-foreground/70">Aún no hay playlists guardadas</p>
+                <p className="py-6 text-center text-[12px] text-muted-foreground/70">
+                  Aún no hay playlists guardadas
+                </p>
               ) : (
                 player.playlists.map((playlist, index) => (
                   <div
@@ -58,9 +69,12 @@ export function PlaylistsDialog({ open, onOpenChange, player }: PlaylistsDialogP
                     className="flex items-center gap-2 rounded-lg border border-border bg-muted/30 p-2"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[12px] font-medium text-foreground">{playlist.name}</p>
+                      <p className="truncate text-[12px] font-medium text-foreground">
+                        {playlist.name}
+                      </p>
                       <p className="text-[10px] text-muted-foreground">
-                        {playlist.ids.length} pistas · {new Date(playlist.createdAt).toLocaleDateString()}
+                        {playlist.ids.length} pistas ·{' '}
+                        {new Date(playlist.createdAt).toLocaleDateString()}
                       </p>
                     </div>
                     <Button

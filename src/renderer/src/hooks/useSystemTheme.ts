@@ -7,7 +7,7 @@ const QUERY = '(prefers-color-scheme: dark)'
 /** Sigue el tema del sistema (vía nativeTheme en Electron, con matchMedia como fallback). */
 export function useSystemTheme(): ResolvedTheme {
   const [theme, setTheme] = useState<ResolvedTheme>(() =>
-    typeof window !== 'undefined' && window.matchMedia(QUERY).matches ? 'dark' : 'light',
+    typeof window !== 'undefined' && window.matchMedia(QUERY).matches ? 'dark' : 'light'
   )
 
   useEffect(() => {
@@ -16,7 +16,7 @@ export function useSystemTheme(): ResolvedTheme {
 
   useEffect(() => {
     const media = window.matchMedia(QUERY)
-    const onMediaChange = () => setTheme(media.matches ? 'dark' : 'light')
+    const onMediaChange = (): void => setTheme(media.matches ? 'dark' : 'light')
     media.addEventListener('change', onMediaChange)
 
     const unsubscribe = window.api?.onThemeChange?.((dark) => setTheme(dark ? 'dark' : 'light'))

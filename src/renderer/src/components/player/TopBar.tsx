@@ -1,11 +1,9 @@
+import type { ReactElement } from 'react'
 import { AudioLines, ChevronDown, ListMusic, SlidersHorizontal } from 'lucide-react'
+import auroraLogo from '@/assets/aurora-logo.svg'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { PlayerApi } from '@/hooks/usePlayer'
 
@@ -15,13 +13,16 @@ interface TopBarProps {
   onOpenPlaylists: () => void
 }
 
-export function TopBar({ player, onOpenEq, onOpenPlaylists }: TopBarProps) {
+export function TopBar({ player, onOpenEq, onOpenPlaylists }: TopBarProps): ReactElement {
   return (
     <header className="app-header flex shrink-0 flex-wrap items-center justify-between gap-3 px-5 py-2.5 sm:px-8">
       <div className="flex items-center gap-3">
-        <div className="grid size-9 place-items-center rounded-xl bg-gradient-to-b from-indigo-500 to-fuchsia-500 shadow-lg shadow-indigo-500/25">
-          <AudioLines className="size-5 text-white" />
-        </div>
+        <img
+          src={auroraLogo}
+          alt=""
+          className="size-9 rounded-xl shadow-lg shadow-indigo-500/25"
+          data-no-drag
+        />
         <div className="leading-tight">
           <p className="text-sm font-semibold tracking-tight">Aurora</p>
           <p className="text-[11px] text-muted-foreground">Reproductor Hi-Res</p>
@@ -33,7 +34,10 @@ export function TopBar({ player, onOpenEq, onOpenPlaylists }: TopBarProps) {
           <span className="live-dot size-1.5 rounded-full bg-emerald-400" />
           <span className="text-[11px] font-medium text-foreground">DAC Ready</span>
           <span className="text-[10px] text-muted-foreground">·</span>
-          <Badge variant="secondary" className="border-0 bg-transparent px-0 text-[11px] text-primary">
+          <Badge
+            variant="secondary"
+            className="border-0 bg-transparent px-0 text-[11px] text-primary"
+          >
             32-bit
           </Badge>
         </div>
@@ -50,8 +54,13 @@ export function TopBar({ player, onOpenEq, onOpenPlaylists }: TopBarProps) {
               <ChevronDown className="size-3 opacity-60" />
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-60 border-border bg-popover p-1.5 text-popover-foreground shadow-2xl shadow-black/30">
-            <p className="px-2 py-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">Salida de audio</p>
+          <PopoverContent
+            align="end"
+            className="w-60 border-border bg-popover p-1.5 text-popover-foreground shadow-2xl shadow-black/30"
+          >
+            <p className="px-2 py-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+              Salida de audio
+            </p>
             <button
               type="button"
               onClick={() => void player.setOutput('')}

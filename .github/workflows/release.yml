@@ -25,6 +25,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # electron-builder empaqueta el contenido de out/ (main/preload/renderer),
+      # así que hay que compilar el bundle con electron-vite antes. 'npm run build'
+      # ejecuta typecheck + electron-vite build.
+      - name: Build bundle (typecheck + electron-vite)
+        run: npm run build
+
       # La config de electron-builder.yml incluye 'snap' por defecto; snapcraft
       # no suele estar disponible/requiere cuenta, así que se empaqueta AppImage
       # y deb explícitamente para el release.
@@ -52,6 +58,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build bundle (typecheck + electron-vite)
+        run: npm run build
+
       # Sin certificado de firma: se empaqueta sin firmar (electron-builder lo
       # detecta y omite CSC automáticamente).
       - name: Build Windows
@@ -77,6 +86,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Build bundle (typecheck + electron-vite)
+        run: npm run build
 
       # notarize: false en electron-builder.yml y CSC_IDENTITY_AUTO_DISCOVERY
       # desactivado para evitar intentos de firma sin certificado.

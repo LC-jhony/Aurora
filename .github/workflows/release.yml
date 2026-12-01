@@ -1,0 +1,93 @@
+name: Release
+
+# Genera los instaladores nativos de Windows, macOS y Linux y los adjunta al
+# Release de GitHub cuando se publica un tag v* (p. ej. v1.1.0).
+# Correr cada plataforma en su propio runner evita depender de wine (Windows)
+# o de un Mac local para el empaquetado.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release-linux:
+    name: Build Linux (AppImage + deb)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # La config de electron-builder.yml incluye 'snap' por defecto; snapcraft
+      # no suele estar disponible/requiere cuenta, así que se empaqueta AppImage
+      # y deb explícitamente para el release.
+      - name: Build Linux
+        run: npx electron-builder --linux AppImage deb --x64
+
+      - name: Upload artifacts
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.AppImage
+            dist/*.deb
+
+  release-windows:
+    name: Build Windows (NSIS)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Sin certificado de firma: se empaqueta sin firmar (electron-builder lo
+      # detecta y omite CSC automáticamente).
+      - name: Build Windows
+        run: npx electron-builder --win nsis --x64
+
+      - name: Upload artifacts
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*-setup.exe
+            dist/*.exe
+
+  release-macos:
+    name: Build macOS (dmg)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # notarize: false en electron-builder.yml y CSC_IDENTITY_AUTO_DISCOVERY
+      # desactivado para evitar intentos de firma sin certificado.
+      - name: Build macOS
+        run: npx electron-builder --mac dmg --x64
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Upload artifacts
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.dmg
+            dist/*.zip

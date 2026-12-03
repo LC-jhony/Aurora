@@ -13,7 +13,6 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Slider } from '@/components/ui/slider'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { badgeClass, fmt, formatBadges, qualityLabel } from '@/lib/player'
 import type { PlayerApi } from '@/hooks/usePlayer'

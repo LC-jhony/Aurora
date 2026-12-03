@@ -18,6 +18,47 @@ import {
 
 const EQ_FREQS = [60, 230, 910, 3600, 14000]
 
+// Tracks storage keys
+const TRACKS_STORAGE_KEY = 'aurora_tracks'
+
+// Save track metadata to localStorage (without File/ObjectURL references that can't persist)
+function saveTracksToStorage(tracks: Track[]): void {
+  try {
+    const tracksForStorage = tracks.map((track) => ({
+      id: track.id,
+      title: track.title,
+      artist: track.artist,
+      album: track.album,
+      genre: track.genre,
+      year: track.year,
+      trackNo: track.trackNo,
+      // Note: src and file/picture are Object URLs that can't persist across sessions
+      // They will be re-created when tracks are re-added
+      duration: track.duration,
+      colors: track.colors,
+      format: track.format,
+      analyzing: track.analyzing
+    }))
+    localStorage.setItem(TRACKS_STORAGE_KEY, JSON.stringify(tracksForStorage))
+  } catch {
+    // almacenamiento no disponible
+  }
+}
+
+// Load tracks from localStorage if available
+function loadTracksFromStorage(): Track[] {
+  try {
+    const data = localStorage.getItem(TRACKS_STORAGE_KEY)
+    if (!data) return []
+    const tracks: Track[] = JSON.parse(data)
+    // The picture Object URLs would need the original files to exist
+    // We return the track metadata without re-creating Object URLs
+    return tracks
+  } catch {
+    return []
+  }
+}
+
 interface DspSettings {
   eqValues?: number[]
   preampDb?: number
@@ -44,6 +85,17 @@ function readPlaylists(): SavedPlaylist[] {
 
 export function usePlayer() {
   const dsp = useMemo(readDsp, [])
+
+  // Initialize tracks from localStorage on first render
+  const tracksFromStorage = useMemo(loadTracksFromStorage, [])
+  
+  // Source-of-truth refs, initialized from storage
+  const tracksRef = useRef<Track[]>(tracksFromStorage)
+  const orderRef = useRef<number[]>([])
+  const posRef = useRef(0)
+  const shuffleRef = useRef(false)
+  const repeatRef = useRef<RepeatMode>('off')
+
   const audioRef = useRef<HTMLAudioElement | null>(null)
   if (!audioRef.current && typeof Audio !== 'undefined') {
     const audio = new Audio()
@@ -299,6 +351,55 @@ export function usePlayer() {
     repeatRef.current = next
     setRepeat(next)
   }, [])
+
+// Play all tracks from a specific album
+  const playAlbum = useCallback((albumName: string) => {
+    const albumTracks = tracksRef.current.filter(
+      (track) => track.album === albumName && track.album !== 'Archivo local'
+    )
+    if (!albumTracks.length) {
+      toast.warning(`No se encontraron pistas del álbum: ${albumName}`)
+      return
+    }
+    // Set order to album tracks, preserving the selected track's position if possible
+    const currentTrackId = currentTrack?.id
+    let startIndex = 0
+    if (currentTrackId) {
+      const currentIndex = tracksRef.current.findIndex((t) => t.id === currentTrackId)
+      if (currentIndex >= 0) {
+        startIndex = currentIndex
+      }
+    }
+    // Find the index of the first album track in the current order
+    const currentOrderSet = new Set(orderRef.current)
+    const albumIndices = albumTracks.map((track) => tracksRef.current.indexOf(track))
+    const firstAlbumIndex = albumIndices.findIndex((i) => i >= 0)
+    
+    // Build new order: all album tracks, maintaining their relative order
+    const newOrder = [...orderRef.current].filter((idx) => {
+      const track = tracksRef.current[idx]
+      return track && track.album === albumName && track.album !== 'Archivo local'
+    })
+    
+    // If the current track is from this album, keep its position relative to album start
+    if (currentTrackId && newOrder.length > 0) {
+      const currentInOrder = orderRef.current.indexOf(
+        orderRef.current.findIndex((idx) => tracksRef.current[idx]?.id === currentTrackId)
+      )
+      if (currentInOrder >= 0 && currentInOrder < newOrder.length) {
+        posRef.current = currentInOrder
+      } else {
+        posRef.current = 0
+      }
+    } else {
+      posRef.current = 0
+    }
+    
+    orderRef.current = newOrder
+    setPos(posRef.current)
+    setOrder([...orderRef.current])
+    loadTrack(true)
+  }, [currentTrack, loadTrack, setPos, setOrder, orderRef, tracksRef, toast])
 
   const enrichTrack = useCallback(
     async (id: string) => {
@@ -648,7 +749,12 @@ export function usePlayer() {
     }
   }, [playlists])
 
+  // Save tracks to localStorage whenever tracksRef changes
   useEffect(() => {
+    saveTracksToStorage(tracksRef.current)
+  }, [tracksRef.current])
+
+  useEffect(() {
     if (!currentTrack) {
       document.title = 'Aurora · Reproductor Hi-Res'
       return
@@ -765,6 +871,7 @@ export function usePlayer() {
     next,
     prev,
     playById,
+    playAlbum,
     seekRatio,
     setVolume,
     toggleMute,

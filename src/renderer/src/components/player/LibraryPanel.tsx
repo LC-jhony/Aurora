@@ -16,6 +16,7 @@ import {
   type Track
 } from '@/lib/player'
 import type { PlayerApi } from '@/hooks/usePlayer'
+import { usePlayer } from '@/hooks/usePlayer'
 
 interface LibraryPanelProps {
   player: PlayerApi
@@ -284,7 +285,10 @@ export function LibraryPanel({ player, onOpenPlaylists }: LibraryPanelProps): Re
           ) : (
             entries.map(([label, tracks]) => (
               <details key={label} open className="mb-1">
-                <summary className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase select-none hover:bg-accent">
+                <summary
+                  onClick={() => player.playAlbum(label)}
+                  className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase select-none hover:bg-accent cursor-pointer"
+                >
                   <ChevronRight className="chev inline-flex size-3 text-muted-foreground" />
                   <span className="flex-1">{label}</span>
                   <span className="font-normal normal-case text-muted-foreground/70">
